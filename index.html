@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1b1e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>عداد الركعات والسجدات</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container" id="tapArea">
+    <!-- خلفية المسجد مع طبقة تعتيم -->
+    <div class="bg-overlay"></div>
+
+    <!-- زر الإعدادات في الأعلى على يسار الشاشة -->
+    <button id="settingsBtn" class="settings-btn" aria-label="الإعدادات" title="الإعدادات">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+
+    <!-- مؤشر حالة المستشعر -->
+    <div id="statusBadge" class="status-badge">وضع المستشعر</div>
+
+    <!-- العدادان الرئيسيان فوق بعضهما -->
+    <main class="counters-wrapper">
+      <div class="counter-card sujud-card">
+        <span class="counter-label">السجدات</span>
+        <span id="sujudCount" class="counter-value">0</span>
+      </div>
+
+      <div class="counter-card rakaat-card">
+        <span class="counter-label">الركعات</span>
+        <span id="rakaatCount" class="counter-value">0</span>
+      </div>
+    </main>
+
+    <!-- زر إعادة الضبط -->
+    <footer class="footer-controls">
+      <button id="resetBtn" class="reset-btn">إعادة ضبط (Reset)</button>
+    </footer>
+  </div>
+
+  <!-- نافذة الإعدادات -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="settingsTitle">الإعدادات</h2>
+        <button id="closeSettingsBtn" class="close-btn" aria-label="إغلاق">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- اختيار وضع العد -->
+        <div class="setting-group">
+          <label for="inputMode">طريقة العدّ:</label>
+          <select id="inputMode">
+            <option value="sensor">حساس الشاشة (الكاميرا الأمامية / التقارب)</option>
+            <option value="touch">اللمس على الشاشة</option>
+          </select>
+          <small class="hint">في وضع الحساس، ضع الهاتف تحت موضع السجود.</small>
+        </div>
+
+        <!-- ضبط الفاصل الزمني للمستشعر -->
+        <div class="setting-group" id="cooldownGroup">
+          <label for="cooldownRange">
+            الفاصل الزمني للمستشعر: <span id="cooldownValue">2.0</span> ثانية
+          </label>
+          <input type="range" id="cooldownRange" min="1.0" max="5.0" step="0.5" value="2.0" />
+          <small class="hint">يمنع احتساب السجدة مرتين أثناء الحركة.</small>
+        </div>
+
+        <!-- إعدادات نغمة التنبيه -->
+        <div class="setting-group">
+          <label for="toneSelect">نغمة التنبيه (عند الركعة 2 و 4):</label>
+          <div class="tone-row">
+            <select id="toneSelect">
+              <option value="chime">نغمة هادئة (Chime)</option>
+              <option value="bell">جرس ناعم (Bell)</option>
+              <option value="beep">تنبيه مزدوج (Beep)</option>
+              <option value="off">إيقاف الصوت</option>
+            </select>
+            <button type="button" id="testToneBtn" class="test-btn">تجربة</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- عناصر مخفية لمعالجة مستشعر الإضاءة عبر الكاميرا محلياً -->
+  <video id="sensorVideo" playsinline autoplay muted class="hidden-sensor"></video>
+  <canvas id="sensorCanvas" width="32" height="32" class="hidden-sensor"></canvas>
+
+  <script src="app.js"></script>
+</body>
+</html>
